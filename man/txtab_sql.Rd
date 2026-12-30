@@ -6,7 +6,7 @@
 \alias{txtab_dialects}
 \title{SQL that creates the tables of a file}
 \usage{
-txtab_sql(doc, dialect, data = FALSE)
+txtab_sql(doc, dialect, data = FALSE, schemas = FALSE)
 
 txtab_sql_written(doc, dialect, keyword = NULL)
 
@@ -15,9 +15,12 @@ txtab_dialects()
 \arguments{
 \item{doc}{A document from \code{\link[=txtab_read]{txtab_read()}}.}
 
-\item{dialect}{The database, one of \code{txtab_dialects()}, with a version if it matters: \code{"postgres-17"}.}
+\item{dialect}{The database, one of \code{txtab_dialects()}, with a version if it matters: \code{"postgres-17"}, \code{"mysql-8-4"}.}
 
 \item{data}{\code{TRUE}: also the statements that fill the tables.}
+
+\item{schemas}{\code{TRUE}: each table goes to the schema that \verb{schema=} names, and the schemas that are not there are made.
+Otherwise the tables go where the connection points.}
 
 \item{keyword}{Only these lines: \code{"sql-pre-data"}, \code{"sql-post-data"} or \code{"sql-dql"}.}
 }

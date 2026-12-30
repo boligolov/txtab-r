@@ -14,17 +14,22 @@ test_that("sql", {
   each(manifest("sql"), function(e) {
     path <- file.path(suite("sql"), e$id)
     doc <- txtab_read(path)
+    schemas <- isTRUE(e$schemas)
     for (db in dialects) {
       if (db %in% strings(e$refused)) {
-        if (!inherits(try(txtab_sql(doc, db), silent = TRUE), "try-error")) stop(db, ": not refused")
+        if (!inherits(try(txtab_sql(doc, db, schemas = schemas), silent = TRUE), "try-error")) stop(db, ": not refused")
         next
       }
-      s <- txtab_sql(doc, db)
+      s <- txtab_sql(doc, db, schemas = schemas)
       lines <- paste0(s, rep(";\n", length(s)))
       before <- seq_along(s) < attr(s, "after")
       same_text(paste(c(lines[before], "-- data\n", lines[!before]), collapse = ""), sub("\\.txtab$", paste0(".", db, ".sql"), path))
-      general <- rs_script(doc$pointer, db)$general
+      general <- rs_script(doc$pointer, db, schemas)$general
       if ((length(attr(s, "notes")) > general) != (db %in% strings(e$reported))) stop(db, ": reported ", paste(attr(s, "notes"), collapse = "; "))
+    }
+    for (db in names(e$before)) {
+      s <- txtab_sql(doc, db)
+      same(db, arr(s[seq_along(s) < attr(s, "after")]), e$before[[db]])
     }
     for (db in names(e$extract)) for (k in c("sql-pre-data", "sql-post-data", "sql-dql")) {
       same(paste(db, k), arr(txtab_sql_written(doc, db, k)), as.list(e$extract[[db]][[k]]))

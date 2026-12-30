@@ -63,7 +63,14 @@ fn meta(m: &txtab::IndexMap<String, String>) -> Robj {
 fn table(t: &Table) -> Robj {
     let columns = t.columns.iter().map(|c| list!(attrs = attrs(&c.attrs), position = position(c.position), parsed = !c.parsed.is_empty()).into());
     let foreign = t.foreign_keys.iter().map(|f| {
-        list!(columns = strings(&f.columns), table = f.table.as_str(), target = strings(&f.target), on_delete = maybe(f.on_delete.as_deref())).into()
+        list!(
+            columns = strings(&f.columns),
+            table = f.table.as_str(),
+            target = strings(&f.target),
+            on_delete = maybe(f.on_delete.as_deref()),
+            on_update = maybe(f.on_update.as_deref())
+        )
+        .into()
     });
     let sets = |all: &[Vec<String>]| List::from_values(all.iter().map(strings));
     named([
@@ -260,18 +267,23 @@ fn rs_dialects() -> Robj {
     strings(ddl::dialects())
 }
 
+/// `schemas`: each table in its `schema=`.
+fn script(doc: &Doc, dialect: &str, schemas: bool) -> std::result::Result<ddl::Script, ddl::DdlError> {
+    if schemas { ddl::script_in_schemas(doc, dialect) } else { ddl::script(doc, dialect) }
+}
+
 #[extendr]
-fn rs_script(doc: ExternalPtr<Handle>, dialect: &str) -> Robj {
-    result(ddl::script(&doc.0, dialect).map(|s| {
+fn rs_script(doc: ExternalPtr<Handle>, dialect: &str, schemas: bool) -> Robj {
+    result(script(&doc.0, dialect, schemas).map(|s| {
         let warnings = ddl::warnings(dialect).len() as i32;
         list!(before = strings(&s.before), after = strings(&s.after), notes = strings(&s.notes), general = warnings)
     }))
 }
 
 #[extendr]
-fn rs_statements(doc: ExternalPtr<Handle>, dialect: &str) -> Robj {
+fn rs_statements(doc: ExternalPtr<Handle>, dialect: &str, schemas: bool) -> Robj {
     let mut all = Vec::new();
-    let done = ddl::script(&doc.0, dialect).and_then(|s| {
+    let done = script(&doc.0, dialect, schemas).and_then(|s| {
         ddl::statements::<ddl::DdlError>(&doc.0, dialect, &s, |q| {
             all.push(q.to_owned());
             Ok(())

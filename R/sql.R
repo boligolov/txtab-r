@@ -7,8 +7,10 @@
 #' before you run it.
 #'
 #' @param doc A document from [txtab_read()].
-#' @param dialect The database, one of `txtab_dialects()`, with a version if it matters: `"postgres-17"`.
+#' @param dialect The database, one of `txtab_dialects()`, with a version if it matters: `"postgres-17"`, `"mysql-8-4"`.
 #' @param data `TRUE`: also the statements that fill the tables.
+#' @param schemas `TRUE`: each table goes to the schema that `schema=` names, and the schemas that are not there are made.
+#'   Otherwise the tables go where the connection points.
 #' @param keyword Only these lines: `"sql-pre-data"`, `"sql-post-data"` or `"sql-dql"`.
 #' @return `txtab_sql()`: a character vector with one statement each, in the order to run them. Without the data, the
 #'   attribute `after` is the position of the first statement that runs after the data is loaded. The attribute `notes`
@@ -17,11 +19,11 @@
 #' doc <- txtab_parse(c("# texttables=1", "# table name=t primary-key=id", "# column name=id type=long", "id", "1"))
 #' txtab_sql(doc, "postgres", data = TRUE)
 #' @export
-txtab_sql <- function(doc, dialect, data = FALSE) {
+txtab_sql <- function(doc, dialect, data = FALSE, schemas = FALSE) {
   p <- pointer(doc)
   dialect <- one_text(dialect, "dialect")
-  s <- checked(rs_script(p, dialect))
-  if (data) return(structure(checked(rs_statements(p, dialect)), notes = s$notes))
+  s <- checked(rs_script(p, dialect, isTRUE(schemas)))
+  if (data) return(structure(checked(rs_statements(p, dialect, isTRUE(schemas))), notes = s$notes))
   structure(c(s$before, s$after), after = length(s$before) + 1L, notes = s$notes)
 }
 

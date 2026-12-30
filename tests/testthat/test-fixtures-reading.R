@@ -66,7 +66,7 @@ parsed <- function(doc, i, name) {
 
 check_table <- function(doc, i, want) {
   t <- doc$tables[[i]]
-  foreign <- function(all) all[order(vapply(all, function(f) paste(unlist(f[c("columns", "table", "target", "on_delete")]), collapse = " "), ""))]
+  foreign <- function(all) all[order(vapply(all, function(f) paste(unlist(f[c("columns", "table", "target", "on_delete", "on_update")]), collapse = " "), ""))]
   for (k in names(want)) {
     v <- want[[k]]
     if (k == "records") {
@@ -87,7 +87,7 @@ check_table <- function(doc, i, want) {
         primary_key = if (length(t$primary_key)) arr(t$primary_key),
         unique = lapply(t$unique, arr), index = lapply(t$index, arr),
         labels = lapply(t$labels, as.list), links = lapply(t$links, arr),
-        foreign_keys = foreign(lapply(t$foreign_keys, function(f) c(list(columns = arr(f$columns), table = f$table, target = arr(f$target)), if (!is.na(f$on_delete)) list(on_delete = f$on_delete)))),
+        foreign_keys = foreign(lapply(t$foreign_keys, function(f) c(list(columns = arr(f$columns), table = f$table, target = arr(f$target)), if (!is.na(f$on_delete)) list(on_delete = f$on_delete), if (!is.na(f$on_update)) list(on_update = f$on_update)))),
         stop("the runner does not check ", k)
       )
       same(k, got, if (k == "foreign_keys") foreign(v) else v)

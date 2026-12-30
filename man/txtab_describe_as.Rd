@@ -25,7 +25,8 @@ txtab_describe_as(
 \item{columns}{A named list: for each column a list of attributes of the format, such as \code{type}, \code{unit}, \code{description}
 or \code{references}. \code{TRUE} is \code{1}; \code{NULL} and \code{FALSE} take an attribute away.}
 
-\item{foreign_keys}{A list of foreign keys of several columns, each \code{list(columns =, table =, target =)}.}
+\item{foreign_keys}{A list of foreign keys of several columns, each \code{list(columns =, table =, target =)}, and \verb{on_delete =} and
+\verb{on_update =} if they matter.}
 }
 \value{
 The data frame, with the description in attributes.

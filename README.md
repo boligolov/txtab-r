@@ -83,6 +83,7 @@ Comments, notes and the way other values are written stay; `rows=`, totals and t
 
 ```r
 txtab_sql(doc, "postgres")                      # create table, keys, indexes, comments; data = TRUE adds the data
+txtab_sql(doc, "postgres", schemas = TRUE)      # each table in the schema that the file names
 txtab_dialects()
 txtab_markdown(doc, "Orders")                   # documentation
 txtab_describe("export.csv", "export.txtab")    # describes a CSV and leaves it as it is

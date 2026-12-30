@@ -34,6 +34,17 @@ test_that("a key to a table that is not written goes", {
   expect_no_match(txtab_text(list(b = b)), "references", fixed = TRUE)
 })
 
+test_that("what is for databases stays", {
+  text <- c("# texttables=1", "# table name=a rows=1 schema=\"H R\" primary-key=id", "# column name=id type=int sql-name=\"Client id\" sql-type-postgres-17-1=smallint",
+    "id", "1", "# table name=b rows=1", "# column name=a type=int", "# foreign-key columns=a references=a.id on-update=cascade", "a", "1")
+  doc <- txtab_parse(text)
+  again <- txtab_text(list(a = txtab_data(doc, "a"), b = txtab_data(doc, "b")))
+  for (s in c("schema=\"H R\"", "sql-name=\"Client id\"", "sql-type-postgres-17-1=smallint", "references=a.id on-update=cascade")) expect_match(again, s, fixed = TRUE)
+  s <- txtab_sql(txtab_parse(again), "postgres-17-1", schemas = TRUE)
+  expect_match(paste(s, collapse = "\n"), "create table \"H R\".\"a\" (\n  \"Client id\" smallint", fixed = TRUE)
+  expect_error(txtab_sql(txtab_parse(again), "mysql-8.4"), "mysql-8-4")
+})
+
 test_that("what cannot be written is refused", {
   expect_error(txtab_text(data.frame(x = as.Date(1e8))), "cannot write")
   expect_error(txtab_text(data.frame(x = I(list(1:2)))), "lists")

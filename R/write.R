@@ -59,7 +59,8 @@ txtab_text <- function(tables, name = "data", meta = NULL, notes = NULL) {
 #' @param meta Metadata of the table: a named character vector, `c(grain = "one row per order")`.
 #' @param columns A named list: for each column a list of attributes of the format, such as `type`, `unit`, `description`
 #'   or `references`. `TRUE` is `1`; `NULL` and `FALSE` take an attribute away.
-#' @param foreign_keys A list of foreign keys of several columns, each `list(columns =, table =, target =)`.
+#' @param foreign_keys A list of foreign keys of several columns, each `list(columns =, table =, target =)`, and `on_delete =` and
+#'   `on_update =` if they matter.
 #' @return The data frame, with the description in attributes.
 #' @seealso The [attributes of columns](https://texttables.dev/spec/core/#columns) in the specification.
 #' @export
@@ -73,7 +74,7 @@ txtab_describe_as <- function(data, primary_key = NULL, description = NULL, meta
   if (!is.null(description)) d$keys$description <- one_text(description, "description")
   if (!is.null(meta)) d$meta <- c(d$meta[setdiff(names(d$meta), names(meta))], meta)
   if (!is.null(foreign_keys)) {
-    d$foreign_keys <- lapply(foreign_keys, function(f) list(columns = f$columns, table = f$table, target = f$target, on_delete = c(f$on_delete, NA)[1]))
+    d$foreign_keys <- lapply(foreign_keys, function(f) list(columns = f$columns, table = f$table, target = f$target, on_delete = c(f$on_delete, NA)[1], on_update = c(f$on_update, NA)[1]))
   }
   attr(data, "txtab") <- d
   for (n in names(columns)) {
@@ -139,10 +140,10 @@ new_table <- function(d, name, all) {
   foreign <- lapply(described$foreign_keys, function(f) {
     from <- renamed(f$columns, names(d), names)
     here <- vapply(new, function(c) !is.null(c$attrs$references), NA)
-    if (length(from) == 1 && from %in% names[here] && is.na(f$on_delete)) return(NULL)
+    if (length(from) == 1 && from %in% names[here] && is.na(f$on_delete) && is.na(f$on_update)) return(NULL)
     if (!all(from %in% names) || !f$table %in% names(all) || !all(f$target %in% all[[f$table]])) return(NULL)
     paste0("foreign-key columns=", paste(from, collapse = ","), " references=", f$table, if (length(f$target)) paste0(".", paste(f$target, collapse = ",")),
-      if (!is.na(f$on_delete)) paste0(" on-delete=", f$on_delete))
+      if (!is.na(f$on_delete)) paste0(" on-delete=", f$on_delete), if (!is.na(f$on_update)) paste0(" on-update=", f$on_update))
   })
   lines <- c(meta_lines(described$meta), unlist(lapply(new, `[[`, "lines")), sets("unique", described$unique), as.character(unlist(foreign)), sets("index", described$index))
   list(name = name, columns = lapply(new, `[[`, "attrs"), keys = lapply(keys, as.character), lines = enc2utf8(as.character(lines)), values = lapply(new, `[[`, "values"), nrow = nrow(d))
