@@ -11,3 +11,4 @@
 ^src/Makevars$
 ^src/Makevars\.win$
 ^tools/wrappers\.R$
+^\.github$

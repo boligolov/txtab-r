@@ -458,7 +458,7 @@ dependencies = [
 [[package]]
 name = "txtab"
 version = "1.0.0-dev"
-source = "git+https://github.com/boligolov/txtab-rust#6c0c0a286fba3fb44a9cba336a7a06a3db698258"
+source = "git+https://github.com/boligolov/txtab-rust#db9c86bc515584d5635faac6fd307715636d3d81"
 dependencies = [
  "encoding_rs",
  "indexmap",
