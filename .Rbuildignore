@@ -1,0 +1,13 @@
+^\.git
+^\.idea$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.gitattributes$
+^LICENSE\.md$
+^dev$
+^src/rust/target$
+^src/\.cargo$
+^src/vendor$
+^src/Makevars$
+^src/Makevars\.win$
+^tools/wrappers\.R$

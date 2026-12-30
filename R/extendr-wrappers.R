@@ -1,0 +1,28 @@
+# Made by tools/wrappers.R from src/rust/src/lib.rs. Do not edit.
+#' @useDynLib txtab, .registration = TRUE
+NULL
+
+rs_extensions <- function() .Call(wrap__rs_extensions)
+rs_load <- function(path, extensions) .Call(wrap__rs_load, path, extensions)
+rs_parse <- function(data, extensions, directory) .Call(wrap__rs_parse, data, extensions, directory)
+rs_column <- function(doc, table, position, kind, parsed) .Call(wrap__rs_column, doc, table, position, kind, parsed)
+rs_parts <- function(doc, table, position) .Call(wrap__rs_parts, doc, table, position)
+rs_convert <- function(values, kind) .Call(wrap__rs_convert, values, kind)
+rs_format <- function(values, kind) .Call(wrap__rs_format, values, kind)
+rs_markdown <- function(doc, title) .Call(wrap__rs_markdown, doc, title)
+rs_peek <- function(data) .Call(wrap__rs_peek, data)
+rs_describe <- function(data, name, encoding, delim) .Call(wrap__rs_describe, data, name, encoding, delim)
+rs_identifiers <- function(names) .Call(wrap__rs_identifiers, names)
+rs_dialects <- function() .Call(wrap__rs_dialects)
+rs_script <- function(doc, dialect) .Call(wrap__rs_script, doc, dialect)
+rs_statements <- function(doc, dialect) .Call(wrap__rs_statements, doc, dialect)
+rs_sql_for <- function(doc, dialect, keyword) .Call(wrap__rs_sql_for, doc, dialect, keyword)
+rs_write <- function(path, tables, lines) .Call(wrap__rs_write, path, tables, lines)
+rs_edit <- function(path) .Call(wrap__rs_edit, path)
+rs_edit_tables <- function(e) .Call(wrap__rs_edit_tables, e)
+rs_edit_values <- function(e, table, column) .Call(wrap__rs_edit_values, e, table, column)
+rs_edit_set <- function(e, table, rows, column, values) .Call(wrap__rs_edit_set, e, table, rows, column, values)
+rs_edit_rows <- function(e, table, rows) .Call(wrap__rs_edit_rows, e, table, rows)
+rs_edit_add <- function(e, table, columns, values, at) .Call(wrap__rs_edit_add, e, table, columns, values, at)
+rs_edit_keys <- function(e, table, column, keys) .Call(wrap__rs_edit_keys, e, table, column, keys)
+rs_edit_bytes <- function(e) .Call(wrap__rs_edit_bytes, e)

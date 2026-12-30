@@ -1,0 +1,18 @@
+Package: txtab
+Title: Read, Check, Write and Edit Text Tables
+Version: 0.0.0.9000
+Authors@R: person("Aleksandr", "Lisin", role = c("aut", "cre", "cph"), email = "boligolov@users.noreply.github.com")
+Description: Text Tables ('.txtab') is CSV that describes itself: names, types, units, keys and notes stand in lines
+    above the data. Reads such files into data frames with the right types, checks them against their own description,
+    writes data frames with a description, edits files keeping their comments and notes, and makes SQL that creates the
+    tables in eight databases. A binding to the 'txtab' library in Rust.
+License: MIT + file LICENSE
+URL: https://texttables.dev, https://github.com/boligolov/txtab-r
+BugReports: https://github.com/boligolov/txtab-r/issues
+Encoding: UTF-8
+Depends: R (>= 4.2)
+Imports: methods
+Suggests: bit64, jsonlite, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+SystemRequirements: Cargo (Rust's package manager), rustc >= 1.89
+Roxygen: list(markdown = TRUE)

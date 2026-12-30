@@ -1,0 +1,17 @@
+.Rproj.user
+.Rhistory
+.RData
+.idea/
+*.Rproj
+*.o
+*.so
+*.dll
+*.Rcheck/
+*.tar.gz
+/src/Makevars
+/src/Makevars.win
+/src/.cargo/
+/src/vendor/
+/src/rust/target/
+/src/rust/vendor.tar.xz
+/src/rust/vendor-config.toml

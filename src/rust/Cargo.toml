@@ -1,0 +1,20 @@
+[package]
+name = "txtab-r"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+name = "txtabr"
+
+[dependencies]
+extendr-api = "0.9"
+txtab = { git = "https://github.com/boligolov/txtab-rust" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "debuginfo"
+
+[workspace]
