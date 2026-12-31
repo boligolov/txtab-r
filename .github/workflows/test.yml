@@ -41,7 +41,9 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
-      - run: Rscript -e 'install.packages(c("testthat", "jsonlite", "bit64"))'
+      # not in bash: on Windows that of Rtools has another home, without the .Rprofile that names the mirror
+      - run: install.packages(c("testthat", "jsonlite", "bit64"))
+        shell: Rscript {0}
       - name: R/extendr-wrappers.R is that of lib.rs
         if: runner.os == 'Linux'
         run: Rscript tools/wrappers.R && git diff --exit-code R
