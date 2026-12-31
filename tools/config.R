@@ -75,6 +75,26 @@ cfg <- if (is_debug) "debug" else "release"
 # read in the Makevars.in file checking
 is_windows <- .Platform[["OS.type"]] == "windows"
 
+# Rust 1.101 and later keep thread-locals the native way, which GNU ld before 2.44, such as that of Rtools45, links
+# wrongly: the package builds, and R crashes at the first call. Then gcc links with the LLD that comes with Rust.
+# https://github.com/extendr/extendr/issues/1206, https://github.com/yutannihilation/savvy/pull/511
+linker_flags <- function() {
+  # in src, as cargo runs there: rustup can choose another toolchain by the directory
+  old <- setwd("src")
+  on.exit(setwd(old))
+  output <- function(command, args) tryCatch(suppressWarnings(system2(command, args, stdout = TRUE, stderr = FALSE)), error = function(e) "")
+  version <- function(x) numeric_version(regmatches(x, regexpr("[0-9]+(\\.[0-9]+)+", x)))
+  gcc <- strsplit(output(file.path(R.home("bin"), "R"), c("CMD", "config", "CC"))[1], " ")[[1]][1]
+  ld <- grep("^GNU ld", output(gcc, "-Wl,--version"), value = TRUE)
+  rust <- output("rustc", "--version")[1]
+  if (!length(ld) || version(rust) < "1.101" || version(sub("^GNU ld( \\(.*\\))?", "", ld[1])) >= "2.44") return("")
+  message("Linking with the LLD of Rust: ", ld[1], " is too old for ", rust)
+  host <- sub("^host: ", "", grep("^host: ", output("rustc", "-vV"), value = TRUE))
+  bin <- file.path(normalizePath(output("rustc", c("--print", "sysroot")), "/"), "lib/rustlib", host, "bin/gcc-ld")
+  sprintf('-fuse-ld=lld "-B%s"', bin)
+}
+.linker <- if (is_windows) linker_flags() else ""
+
 # if windows we replace in the Makevars.win.in
 mv_fp <- ifelse(
   is_windows,
@@ -105,6 +125,7 @@ new_txt <- gsub("@CRAN_FLAGS@", .cran_flags, mv_txt) |>
   gsub("@CARGO_HOME@", .cargo_home, x = _) |>
   gsub("@LIBDIR@", .libdir, x = _) |>
   gsub("@TARGET@", .target, x = _) |>
+  gsub("@LINKER@", .linker, x = _) |>
   gsub("@PANIC_EXPORTS@", .panic_exports, x = _)
 
 message("Writing `", mv_ofp, "`.")
