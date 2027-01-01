@@ -1,8 +1,28 @@
-# txtab-r
+# Text Tables for R
 
-R package for **Text Tables** (`.txtab`), CSV that describes itself. It reads all of [Text Tables 1](https://github.com/boligolov/txtab) with its extensions into data frames with the right types, checks files, writes data frames with a description, changes existing files, and makes SQL tables from them. It has no database drivers and never runs SQL.
+**[txtab.dev](https://txtab.dev)** · [Guide](https://txtab.dev/guide/) · [Playground](https://txtab.dev/playground/) · [Specification](https://txtab.dev/spec/)
 
-It is a binding to the library [txtab-rust](https://github.com/boligolov/txtab-rust), so it reads every file as the library does.
+A CSV tells you the rows. It doesn't tell you whether `amount` is in dollars, why one value is empty, or which query made the file.
+
+[Text Tables](https://txtab.dev) (`.txtab`) is a CSV with a few `#` lines that do. This package reads such files into data frames with the right types, checks them, writes and changes them, and makes database tables from them.
+
+Here is a whole file, `orders.txtab`. The examples below use it:
+
+```
+# texttables=1
+# meta-source shop database
+# table name=orders primary-key=id
+# column name=id type=long
+# column name=placed type=date
+# column name=amount type=decimal(12,2) unit=USD
+# column name=customer type=string
+# note col=amount Empty until the invoice is issued
+id;placed;amount;customer
+1;2026-10-30;500.00;Smith, Ann
+2;2026-10-31;550.50;Lee, Bo
+# note Paid twice, refund pending
+3;2026-11-01;;Doe, Jo
+```
 
 ## Install
 
@@ -11,21 +31,25 @@ It is a binding to the library [txtab-rust](https://github.com/boligolov/txtab-r
 remotes::install_github("boligolov/txtab-r")
 ```
 
-The package is compiled on your computer: it needs [Rust](https://www.rust-lang.org/tools/install) 1.89 or newer, and on Windows also [Rtools](https://cran.r-project.org/bin/windows/Rtools/) and the target `rustup target add x86_64-pc-windows-gnu`. It is not on CRAN yet, and was tested on Linux only so far.
+The package is not on CRAN yet, so it is compiled on your computer. For that you need:
 
-## Read and check
+- [Rust](https://www.rust-lang.org/tools/install) 1.89 or later;
+- on Windows also [Rtools](https://cran.r-project.org/bin/windows/Rtools/), and one command: `rustup target add x86_64-pc-windows-gnu`.
+
+## Read a file
 
 ```r
 library(txtab)
 
-doc <- txtab_read("orders.txtab")       # or .txtab.zip; the error is that of the disk
-doc$verified                            # does nothing in the file break its own description?
-doc$diagnostics                         # what is wrong: line, code, severity, message
-doc$notes                               # notes on tables, rows and cells
-orders <- txtab_data(doc, "orders")     # a data frame
-attr(orders$amount, "label")            # the description of the column
+doc <- txtab_read("orders.txtab")       # .txtab.zip works too
+orders <- txtab_data(doc, "orders")     # an ordinary data frame
+str(orders$placed)                      # Date
+sum(orders$amount, na.rm = TRUE)        # 1050.5
 attr(orders$amount, "txtab")$unit       # "USD"
+doc$notes                               # the notes, with what each is about
 ```
+
+Columns get the R type that fits:
 
 | Type in the file | In R |
 | --- | --- |
@@ -38,24 +62,46 @@ attr(orders$amount, "txtab")$unit       # "USD"
 | `string` with `enum` | factor |
 | the others | character |
 
-**Nothing is lost silently.** When R cannot hold all the values of a column exactly, such as whole numbers above 2^53 or decimals of more than 15 digits, the column stays text, with a warning. A null is `NA`; the text `NA` is a text. `convert = FALSE` gives every value as it is written, and `labelled = TRUE` makes columns for the packages haven and labelled.
+**Nothing is lost silently.** R can't hold every number exactly, for example whole numbers above 2^53 or decimals of more than 15 digits. Such a column stays text, and you get a warning. An empty value is `NA`, while the text `NA` stays a text.
 
-## Write
+With `convert = FALSE` you get every value as it is written. With `labelled = TRUE` you get columns for the packages haven and labelled.
+
+## Check a file
+
+Does the data agree with what the file says about itself?
 
 ```r
-orders <- data.frame(id = 1:2, amount = c(500, NA), placed = as.Date("2026-11-01"))
-orders <- txtab_describe_as(orders,
+doc$verified                            # TRUE
+doc$diagnostics                         # what is wrong: line, code, severity, message
+```
+
+## Describe a CSV you already have
+
+```r
+writeLines(c("id,price", "1,9.99", "2,12.50"), "export.csv")
+txtab_describe("export.csv", "export.txtab")
+```
+
+This guesses the types and writes a small file next to the CSV. The CSV itself doesn't change. Look through the guesses, then add the units and notes that only you know.
+
+## Write a data frame
+
+```r
+sales <- data.frame(id = 1:2, amount = c(500, NA), placed = as.Date("2026-11-01"))
+sales <- txtab_describe_as(sales,
   primary_key = "id",
-  description = "Orders of the shop",
+  description = "Sales of the shop",
   columns = list(amount = list(type = "decimal(12,2)", unit = "USD", description = "VAT included"))
 )
-txtab_write(list(orders = orders), "orders.txtab", meta = c(source = "crm export"))
+txtab_write(list(sales = sales), "sales.txtab", meta = c(source = "crm export"))
 ```
+
+The file looks like this:
 
 ```
 # texttables=1
 # meta-source crm export
-# table name=orders rows=2 primary-key=id description="Orders of the shop"
+# table name=sales rows=2 primary-key=id description="Sales of the shop"
 # column name=id type=int
 # column name=amount type=decimal(12,2) unit=USD description="VAT included"
 # column name=placed type=date
@@ -64,35 +110,40 @@ id;amount;placed
 2;;2026-11-01
 ```
 
-Types come from the classes of the columns. Data that was read keeps its description when it is written again.
+You only describe what R doesn't know: the other types come from the columns. Data that was read from a `.txtab` keeps its description when you write it again.
 
-## Change
+## Change a file
 
 ```r
 txtab_edit("orders.txtab") |>
-  txtab_edit_set("orders", 1, "amount", "7.50") |>
-  txtab_edit_add("orders", id = 3) |>
-  txtab_edit_rows("orders", -2) |>
-  txtab_edit_column("orders", "amount", unit = "EUR") |>
+  txtab_edit_set("orders", 3, "amount", "75.00") |>
+  txtab_edit_add("orders", id = 4, customer = "Roe, Sam") |>
+  txtab_edit_column("orders", "amount", description = "With VAT") |>
   txtab_edit_save()
 ```
 
-Comments, notes and the way other values are written stay; `rows=`, totals and the addresses of notes follow the data.
+Comments, notes and the way other values are written stay as they were. A note moves together with its record. `txtab_edit_rows("orders", -2)` takes out the second record.
 
-## SQL, documentation, CSV
+## Make a database table
 
 ```r
-txtab_sql(doc, "postgres")                      # create table, keys, indexes, comments; data = TRUE adds the data
-txtab_sql(doc, "postgres", schemas = TRUE)      # each table in the schema that the file names
-txtab_dialects()
-txtab_markdown(doc, "Orders")                   # documentation
-txtab_describe("export.csv", "export.txtab")    # describes a CSV and leaves it as it is
+cat(txtab_sql(doc, "postgres"), sep = "\n")     # CREATE TABLE, keys, indexes, comments
+txtab_sql(doc, "postgres", data = TRUE)         # the same with the data
+txtab_dialects()                                # the databases you can name here
 ```
 
-SQL that is written in a file comes from whoever wrote the file: look at it before you run it.
+The package only gives you the statements and never runs them. `schemas = TRUE` puts each table in the schema that the file names.
 
-## Develop
+A file can also carry its own SQL, and `txtab_sql_written(doc, "postgres")` shows it. Read it before you run it: a file may come from anyone.
 
-`R/extendr-wrappers.R` is made by `Rscript tools/wrappers.R` from `src/rust/src/lib.rs`. With `NOT_CRAN=1` a build keeps what it compiled. The tests need the [specification](https://github.com/boligolov/txtab) next to this repository, or its place in `TXTAB_SPEC`; without it the shared fixtures are skipped.
+`txtab_markdown(doc, "Orders")` makes a page of documentation.
 
-To take a newer txtab-rust: `cargo update -p txtab --manifest-path src/rust/Cargo.toml`.
+## Learn more
+
+- In R, `help(package = "txtab")` lists every function.
+- [The guide](https://txtab.dev/guide/) explains the format, and the [playground](https://txtab.dev/playground/) lets you try it in the browser.
+- [The `txtab` command](https://github.com/boligolov/txtab-rust/blob/master/cli/README.md) works with files and databases from the terminal.
+- Something is unclear or broken? [Open an issue](https://github.com/boligolov/txtab-r/issues).
+- Want to change the package? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The package is built on [txtab-rust](https://github.com/boligolov/txtab-rust), so both read files in the same way. The format and the package are drafts: details may still change before 1.0. License: MIT.

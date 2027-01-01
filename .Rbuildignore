@@ -4,6 +4,7 @@
 ^\.Rproj\.user$
 ^\.gitattributes$
 ^LICENSE\.md$
+^CONTRIBUTING\.md$
 ^dev$
 ^src/rust/target$
 ^src/\.cargo$
