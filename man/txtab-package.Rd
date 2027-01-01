@@ -11,7 +11,7 @@ Text Tables ('.txtab') is CSV that describes itself: names, types, units, keys a
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://texttables.dev}
+  \item \url{https://txtab.dev}
   \item \url{https://github.com/boligolov/txtab-r}
   \item Report bugs at \url{https://github.com/boligolov/txtab-r/issues}
 }

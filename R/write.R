@@ -62,7 +62,7 @@ txtab_text <- function(tables, name = "data", meta = NULL, notes = NULL) {
 #' @param foreign_keys A list of foreign keys of several columns, each `list(columns =, table =, target =)`, and `on_delete =` and
 #'   `on_update =` if they matter.
 #' @return The data frame, with the description in attributes.
-#' @seealso The [attributes of columns](https://texttables.dev/spec/core/#columns) in the specification.
+#' @seealso The [attributes of columns](https://txtab.dev/spec/core/#columns) in the specification.
 #' @export
 txtab_describe_as <- function(data, primary_key = NULL, description = NULL, meta = NULL, columns = list(), foreign_keys = NULL) {
   if (!is.data.frame(data)) stop("not a data frame", call. = FALSE)

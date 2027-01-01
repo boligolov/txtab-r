@@ -7,7 +7,7 @@ Description: Text Tables ('.txtab') is CSV that describes itself: names, types, 
     writes data frames with a description, edits files keeping their comments and notes, and makes SQL that creates the
     tables in eight databases. A binding to the 'txtab' library in Rust.
 License: MIT + file LICENSE
-URL: https://texttables.dev, https://github.com/boligolov/txtab-r
+URL: https://txtab.dev, https://github.com/boligolov/txtab-r
 BugReports: https://github.com/boligolov/txtab-r/issues
 Encoding: UTF-8
 Depends: R (>= 4.2)

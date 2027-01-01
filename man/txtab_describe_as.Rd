@@ -35,5 +35,5 @@ The data frame, with the description in attributes.
 Adds to a data frame what R does not know of it, for \code{\link[=txtab_write]{txtab_write()}}.
 }
 \seealso{
-The \href{https://texttables.dev/spec/core/#columns}{attributes of columns} in the specification.
+The \href{https://txtab.dev/spec/core/#columns}{attributes of columns} in the specification.
 }
